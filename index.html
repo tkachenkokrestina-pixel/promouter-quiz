@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Квиз: вакансия «Менеджер по продвижению сервисов Яндекса»</title>
+<style>
+  :root{
+    --bg1:#3a1c63; --bg2:#2e1555; --bg3:#1c0b33;
+    --card:#2e1555; --card2:#3a1c63; --ink:#ffffff; --muted:#d8ccf0;
+    --accent:#8b3dff; --accent-hover:#9d5cff; --lilac:#c79bff; --lilac-soft:#d8ccf0;
+    --yellow:#ffcc00; --ok:#4ade80; --bad:#ff6b6b;
+    --ok-bg:rgba(74,222,128,.12); --bad-bg:rgba(255,107,107,.12);
+    --radius:20px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:Calibri,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%);
+    background-attachment:fixed;
+    color:var(--ink); min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:16px;
+  }
+  .wrap{width:100%; max-width:640px; position:relative; z-index:1;}
+  .card{
+    background:var(--card); border:1px solid rgba(255,255,255,.09);
+    border-radius:var(--radius);
+    box-shadow:0 16px 48px rgba(0,0,0,.35);
+    padding:32px; animation:fade .35s ease;
+  }
+  @keyframes fade{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+  h1{font-size:26px; line-height:1.25; margin-bottom:10px;}
+  h2{font-size:20px; line-height:1.35; margin-bottom:20px;}
+  .sub{color:var(--muted); font-size:15px; line-height:1.55; margin-bottom:24px;}
+  .badge{
+    display:inline-block; background:rgba(199,155,255,.15); color:var(--lilac);
+    font-weight:700; font-size:13px; padding:6px 12px; border-radius:999px; margin-bottom:16px;
+    letter-spacing:.3px;
+  }
+  .btn{
+    display:block; width:100%; border:none; border-radius:14px; cursor:pointer;
+    background:var(--accent); color:#fff; font-size:16px; font-weight:700;
+    padding:15px 20px; margin-top:8px; transition:background .15s, transform .1s;
+    font-family:inherit;
+  }
+  .btn:hover{background:var(--accent-hover);}
+  .btn:active{transform:scale(.99);}
+  .btn.ghost{background:rgba(255,255,255,.1); color:var(--ink);}
+  .btn.ghost:hover{background:rgba(255,255,255,.16);}
+  .btn:disabled{cursor:default;}
+  /* прогресс */
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .qnum{font-size:13px; font-weight:700; color:var(--muted); white-space:nowrap;}
+  .bar{flex:1; height:8px; background:rgba(255,255,255,.14); border-radius:999px; overflow:hidden;}
+  .bar i{display:block; height:100%; background:var(--yellow); border-radius:999px; transition:width .3s ease;}
+  /* варианты */
+  .opt{
+    display:flex; align-items:flex-start; gap:12px; width:100%; text-align:left;
+    background:var(--card2); border:2px solid rgba(255,255,255,.12); border-radius:14px;
+    padding:14px 16px; margin-bottom:10px; cursor:pointer; font-size:15.5px; line-height:1.45;
+    color:var(--ink); transition:border-color .15s, background .15s; font-family:inherit;
+  }
+  .opt:hover:not(:disabled){border-color:var(--lilac); background:#442270;}
+  .opt.picked{border-color:var(--lilac); background:#442270;}
+  .opt:disabled{cursor:default;}
+  .opt .key{
+    flex:none; width:28px; height:28px; border-radius:8px; background:rgba(255,255,255,.12);
+    color:var(--lilac-soft);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;
+  }
+  .opt.correct{border-color:var(--ok); background:var(--ok-bg);}
+  .opt.correct .key{background:var(--ok); color:#0b2d1c;}
+  .opt.wrong{border-color:var(--bad); background:var(--bad-bg);}
+  .opt.wrong .key{background:var(--bad); color:#fff;}
+  .opt.dim{opacity:.5;}
+  /* фидбек */
+  .feedback{
+    border-radius:14px; padding:14px 16px; font-size:14.5px; line-height:1.5;
+    margin:6px 0 4px; display:none; color:var(--muted);
+  }
+  .feedback.show{display:block; animation:fade .25s ease;}
+  .feedback.ok{background:var(--ok-bg); color:#b8f2d2;}
+  .feedback.bad{background:var(--bad-bg); color:#ffd0d0;}
+  .feedback b{display:block; margin-bottom:4px; font-size:15px;}
+  .feedback.ok b{color:var(--ok);}
+  .feedback.bad b{color:var(--bad);}
+  /* результат */
+  .score-ring{
+    width:150px; height:150px; margin:0 auto 18px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    font-weight:800; font-size:34px;
+    position:relative;
+  }
+  .score-ring::before{
+    content:""; position:absolute; inset:12px; background:var(--card); border-radius:50%;
+  }
+  .score-ring span{position:relative;}
+  .score-ring small{position:relative; font-size:13px; font-weight:600; color:var(--muted);}
+  .grade{font-size:22px; font-weight:800; text-align:center; margin-bottom:6px; color:var(--yellow);}
+  .grade-sub{text-align:center; color:var(--muted); font-size:14.5px; margin-bottom:22px; line-height:1.5;}
+  .breakdown{border-top:1px solid rgba(255,255,255,.12); padding-top:14px; margin-bottom:20px;}
+  .breakdown p{font-size:14px; color:var(--muted); line-height:1.6;}
+  .footnote{margin-top:18px; font-size:12.5px; color:var(--muted); text-align:center; line-height:1.5;}
+  .hidden{display:none;}
+  /* летящие значки на фоне */
+  .sky{position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none;}
+  .fly{
+    position:absolute; bottom:-80px; opacity:0;
+    animation-name:rise; animation-timing-function:linear; animation-iteration-count:infinite;
+  }
+  .fly .badge-ya{
+    width:100%; height:100%; border-radius:50%; background:#fc3f1d; color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:800;
+    box-shadow:0 4px 18px rgba(252,63,29,.35);
+  }
+  .fly.dot{border-radius:50%;}
+  @keyframes rise{
+    0%{ transform:translate3d(0,0,0) rotate(0deg); opacity:0; }
+    8%{ opacity:.85; }
+    85%{ opacity:.85; }
+    100%{ transform:translate3d(var(--dx), -112vh, 0) rotate(var(--rot)); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){ .fly{animation:none; opacity:0;} }
+
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<div class="wrap">
+
+  <!-- ЭКРАН СТАРТА -->
+  <div class="card" id="screen-start">
+    <span class="badge">Знакомство с вакансией</span>
+    <h1>Квиз по вакансии «Менеджер по продвижению сервисов Яндекса»</h1>
+    <p class="sub">12 вопросов по презентации: функционал, доход, график и бонусы.
+    За каждый правильный ответ — 1 балл. В конце вы получите свой «грейд» — как настоящие исполнители проекта. Подглядывать в презентацию можно, но честнее — без неё 😉</p>
+    <button class="btn" id="btn-start">Начать игру</button>
+  </div>
+
+  <!-- ЭКРАН ВОПРОСА -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="topbar">
+      <span class="qnum" id="qnum"></span>
+      <div class="bar"><i id="bar-fill"></i></div>
+    </div>
+    <h2 id="qtext"></h2>
+    <div id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn ghost hidden" id="btn-next">Дальше</button>
+  </div>
+
+  <!-- ЭКРАН РЕЗУЛЬТАТА -->
+  <div class="card hidden" id="screen-result">
+    <div class="score-ring" id="ring"><span id="score-pct">0%</span><small id="score-frac"></small></div>
+    <div class="grade" id="grade-name"></div>
+    <p class="grade-sub" id="grade-sub"></p>
+    <div class="breakdown">
+      <p id="missed"></p>
+    </div>
+    <button class="btn" id="btn-restart">Пройти ещё раз</button>
+    <p class="footnote">Квиз по презентации вакансии. Перед собеседованием стоит перечитать слайды — вопросы именно оттуда.</p>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Какая главная цель промоутера на точке?",
+    opts: [
+      "Продать смартфон со скидкой",
+      "Настроить Яндекс Поиск основным на смартфонах посетителей",
+      "Собрать анкеты посетителей магазина",
+      "Раздавать листовки с рекламой Яндекса"
+    ],
+    a: 1,
+    ex: "Презентация: «Ты — лицо сервисов Яндекса на точке. Твоя цель — чтобы как можно больше людей попробовали наш поиск». Настройка — на смартфонах iOS и Android."
+  },
+  {
+    q: "Какой бонус получает гость за настройку Яндекс Поиска?",
+    opts: ["50 ₽ на баланс телефона", "Скидочный купон в магазин", "100 ₽ на баланс телефона", "Месяц подписки Яндекс Плюс"],
+    a: 2,
+    ex: "За настройку посетитель получает 100 ₽ на баланс телефона — «приятный подарок, который легко предложить»."
+  },
+  {
+    q: "Как клиент попадает на страницу установки?",
+    opts: [
+      "Промоутер вводит номер клиента вручную",
+      "Клиент отправляет SMS на короткий номер",
+      "Клиент сканирует личный QR-код промоутера",
+      "Ссылка приходит клиенту в письме"
+    ],
+    a: 2,
+    ex: "У промоутера есть бейдж и личный QR-код: клиенту нужно отсканировать его, затем пройти несколько шагов на странице установки."
+  },
+  {
+    q: "Что промоутер делает после того, как клиент отсканировал QR-код?",
+    opts: [
+      "Выбрать установки с посетителем, выдать бонус за участие, прокликать все шаги и завершить настройку",
+      "Сразу передать телефон супервайзеру и дождаться результата",
+      "Отправить клиента самостоятельно разбираться со страницей",
+      "Записать данные клиента в блокнот и попрощаться"
+    ],
+    a: 0,
+    ex: "После сканирования QR-кода клиент попадает на страницу, где промоутер: выбирает установки вместе с посетителем, выдаёт бонус за участие и прокликивает все шаги до завершения настройки. Установка приложения плюс вход — 1–2 минуты."
+  },
+  {
+    q: "Что промоутер устанавливает на iPhone посетителя?",
+    opts: ["Яндекс Поиск", "Яндекс Клавиатуру", "Яндекс Музыку", "Яндекс Такси"],
+    a: 0,
+    ex: "Правильный ответ — Яндекс Поиск: он настраивается как основной на смартфонах посетителей iOS и Android. Яндекс Клавиатура на iPhone идёт дополнительно, но не как основная настройка."
+  },
+  {
+    q: "Какие условия бонуса для клиента, который раньше не пользовался Яндекс Поиском?",
+    opts: [
+      "Заплатить 100 ₽ сразу наличными",
+      "Зайти в Поиск и сделать 1–2 запроса в разные дни",
+      "Сделать 10 запросов за один день",
+      "Установить все приложения Яндекса"
+    ],
+    a: 1,
+    ex: "Если клиент не пользовался Поиском: он настраивается как основной, клиенту нужно зайти в приложение и выполнить 1–2 поисковых запроса в разные дни — в течение 2 недель. Если Поиск уже установлен — благодарим и прощаемся с клиентом."
+  },
+  {
+    q: "Какая ставка за настройку iOS у грейда «Мастер»?",
+    opts: ["180 ₽", "200 ₽", "230 ₽", "250 ₽"],
+    a: 2,
+    ex: "Ставки за настройку iOS: Стажёр — 180 ₽, Специалист — 200 ₽, Мастер — 230 ₽, Профессионал — 250 ₽. Грейд повышается при выполнении 15 настроек в день, а при результатах выше нормы можно сразу перепрыгнуть на Мастера или Профессионала."
+  },
+  {
+    q: "Сколько платят за настройку на Android?",
+    opts: ["100 ₽ независимо от грейда", "180 ₽, как Стажёру", "Зависит от грейда: 180–250 ₽", "Android не оплачивается"],
+    a: 0,
+    ex: "На Android — 100 ₽ за настройку независимо от грейда. Дифференцированные ставки 180–250 ₽ действуют только для iOS."
+  },
+  {
+    q: "Что верно про график работы?",
+    opts: [
+      "От 18 часов в неделю, минимум 3 смены, минимальная смена — 4 часа",
+      "Полный день 5/2 без выходных по выбору",
+      "Только вечерние смены после 18:00",
+      "Работа только в выходные дни"
+    ],
+    a: 0,
+    ex: "График: от 18 часов в неделю в промежутке 10:00–22:00/23:00, минимум 3 смены, минимальная смена 4 часа (при графике 5/2). Один из рабочих дней — суббота или воскресенье. Форматы на выбор: 5/2, 6/1, 3/4 или 4/3; в приоритете 30 часов в неделю."
+  },
+  {
+    q: "Что верно про медкнижку?",
+    opts: [
+      "Оформляется любая медицинская справка",
+      "Нужна книжка с допуском к работе с продовольственными товарами; затраты возместят после 5 смен",
+      "Медкнижка не нужна для этой работы",
+      "Оформить можно только после первого месяца работы"
+    ],
+    a: 1,
+    ex: "Нужна именно книжка с допуском к работе с продовольственными товарами (в магазине продаются продукты, например зерновой кофе). Затраты возмещают по чеку после 5 смен, а выходить на смены можно до оформления — на медкнижку дают 2 недели."
+  },
+  {
+    q: "Сколько платят за обучение?",
+    opts: ["500 ₽", "1 000 ₽", "1 500 ₽", "2 000 ₽"],
+    a: 2,
+    ex: "За обучение платят 1 500 ₽: 1 000 ₽ при тесте, сданном с первого раза, и ещё 500 ₽ после 5 смен. День 1 — групповое обучение (понедельник или четверг, 10:00–17:00): продукт, вопросы, тестирование и онлайн-курс."
+  },
+  {
+    q: "Какой бонус за приглашённого друга?",
+    opts: ["5 000 ₽", "10 000 ₽", "30 000 ₽", "Бонус не предусмотрен"],
+    a: 2,
+    ex: "«Приведи друга» — бонус 30 000 ₽. Также есть 40 ₽ за настройку вне смены и 750 ₽ в месяц — компенсация интернета."
+  }
+];
+
+let order = [], idx = 0, score = 0, answered = false, answeredList = [];
+let multiMode = false;
+let picked = new Set();
+const KEYS = ["А", "Б", "В", "Г"];
+
+const $ = (id) => document.getElementById(id);
+const screens = ["screen-start", "screen-quiz", "screen-result"];
+function show(name){
+  screens.forEach(s => $(s).classList.toggle("hidden", s !== name));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function startQuiz(){
+  order = QUESTIONS.map((q,i)=>i).sort(()=>Math.random()-0.5);
+  idx = 0; score = 0; answeredList = [];
+  show("screen-quiz");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  const q = QUESTIONS[order[idx]];
+  $("qnum").textContent = `Вопрос ${idx+1} из ${QUESTIONS.length}`;
+  $("bar-fill").style.width = ((idx)/QUESTIONS.length*100) + "%";
+  $("qtext").textContent = q.q;
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("btn-next").classList.add("hidden");
+  const box = $("opts");
+  box.innerHTML = "";
+  multiMode = Array.isArray(q.a);
+  picked = new Set();
+  q.opts.forEach((text,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="key">${KEYS[i]}</span><span>${text}</span>`;
+    b.onclick = multiMode ? ()=>togglePick(i, b) : ()=>answer(i, b);
+    box.appendChild(b);
+  });
+}
+
+function togglePick(i, btn){
+  if(answered) return;
+  if(picked.has(i)){ picked.delete(i); btn.classList.remove("picked"); }
+  else { picked.add(i); btn.classList.add("picked"); }
+  const bn = $("btn-next");
+  if(picked.size > 0){
+    bn.classList.remove("hidden");
+    bn.textContent = "Ответить";
+  } else {
+    bn.classList.add("hidden");
+  }
+}
+
+function confirmMulti(){
+  const q = QUESTIONS[order[idx]];
+  const buttons = [...$("opts").children];
+  const correctSet = new Set(q.a);
+  const right = picked.size === correctSet.size && [...picked].every(i=>correctSet.has(i));
+  buttons.forEach((b,j)=>{
+    b.disabled = true;
+    if(correctSet.has(j)) b.classList.add("correct");
+    else if(picked.has(j)) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  if(right) score++;
+  answeredList[order[idx]] = right;
+  const fb = $("feedback");
+  fb.className = "feedback show " + (right ? "ok" : "bad");
+  const correctTexts = q.a.map(i=>q.opts[i]).join(" и ");
+  fb.innerHTML = `<b>${right ? "Верно!" : "Не совсем."}</b>Правильные ответы: ${correctTexts}. ${q.ex}`;
+  $("btn-next").classList.remove("hidden");
+  $("btn-next").textContent = (idx === QUESTIONS.length-1) ? "Показать результат" : "Дальше";
+}
+
+function answer(i, btn){
+  if(answered) return;
+  answered = true;
+  const q = QUESTIONS[order[idx]];
+  const buttons = [...$("opts").children];
+  buttons.forEach((b,j)=>{
+    b.disabled = true;
+    if(j === q.a) b.classList.add("correct");
+    else if(j === i) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  const right = i === q.a;
+  if(right) score++;
+  answeredList[order[idx]] = right;
+  const fb = $("feedback");
+  fb.className = "feedback show " + (right ? "ok" : "bad");
+  fb.innerHTML = `<b>${right ? "Верно!" : "Не совсем."}</b>${q.ex}`;
+  $("btn-next").classList.remove("hidden");
+  $("btn-next").textContent = (idx === QUESTIONS.length-1) ? "Показать результат" : "Дальше";
+}
+
+$("btn-next").onclick = ()=>{
+  if(multiMode && !answered){ confirmMulti(); }
+  else if(idx === QUESTIONS.length-1){ showResult(); }
+  else { idx++; renderQuestion(); }
+};
+
+function showResult(){
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  $("score-pct").textContent = pct + "%";
+  $("score-frac").textContent = `${score} из ${QUESTIONS.length}`;
+  $("bar-fill").style.width = "100%";
+  const deg = Math.round(pct * 3.6);
+  const color = pct >= 80 ? "#4ade80" : pct >= 60 ? "#ffcc00" : "#ff6b6b";
+  $("ring").style.background = `conic-gradient(${color} ${deg}deg, rgba(255,255,255,.14) ${deg}deg)`;
+
+  let gName, gSub;
+  if(score === QUESTIONS.length){
+    gName = "Профессионал — 250 ₽ за настройку";
+    gSub = "Идеальный результат! Материал презентации вы знаете на максимальном грейде.";
+  } else if(pct >= 80){
+    gName = "Мастер — 230 ₽ за настройку";
+    gSub = "Отличный результат! Ещё пара уточнений — и вы Профессионал.";
+  } else if(pct >= 60){
+    gName = "Специалист — 200 ₽ за настройку";
+    gSub = "Хороший уровень. Загляните ещё раз в слайды про доход и условия — там больше всего мелочей.";
+  } else {
+    gName = "Стажёр — 180 ₽ за настройку";
+    gSub = "Нормальное начало! Перечитайте презентацию и пройдите квиз ещё раз — со второго захода получится заметно лучше.";
+  }
+  $("grade-name").textContent = gName;
+  $("grade-sub").textContent = gSub;
+
+  $("missed").innerHTML = buildMissed();
+  show("screen-result");
+}
+
+function buildMissed(){
+  const wrong = [];
+  order.forEach((qi, pos) => {
+    if(answeredList[qi] === false) wrong.push(pos+1);
+  });
+  if(wrong.length === 0){
+    return "Ни одной ошибки — вы готовы отвечать на вопросы кандидатов без запинки.";
+  }
+  return `Ошибки в вопросах: ${wrong.join(", ")}. Пролистайте презентацию ещё раз — особенно слайды про функционал, доход, график и условия бонусов.`;
+}
+
+$("btn-start").onclick = startQuiz;
+$("btn-restart").onclick = startQuiz;
+
+// летящие значки Яндекса на фоне
+(function spawnSkyIcons(){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sky = document.getElementById('sky');
+  const COUNT = 14;
+  for(let n=0; n<COUNT; n++){
+    const el = document.createElement('div');
+    el.className = 'fly';
+    const isYa = n < 8; // 8 красных «Я» и 6 точек-искр
+    const size = isYa ? (26 + Math.random()*26) : (6 + Math.random()*8);
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = (Math.random()*100) + '%';
+    el.style.setProperty('--dx', (Math.random()*140 - 70) + 'px');
+    el.style.setProperty('--rot', (Math.random()*360 - 180) + 'deg');
+    const dur = isYa ? (16 + Math.random()*14) : (12 + Math.random()*10);
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = (-Math.random()*dur) + 's';
+    if(isYa){
+      el.innerHTML = '<span class="badge-ya">Я</span>';
+    } else {
+      el.classList.add('dot');
+      el.style.background = Math.random() < 0.5 ? '#ffcc00' : '#c79bff';
+    }
+    sky.appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>
